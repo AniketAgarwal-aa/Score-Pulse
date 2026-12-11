@@ -1,0 +1,38 @@
+sport,board,rank,rank_delta,competitor,country,points,elo_rating,win_rate_pct,form
+American Football,NFL Power Rankings,1,0,Kansas City Chiefs,US,95.4,1742.0,92.3,WWWLW
+American Football,NFL Power Rankings,3,-1,Buffalo Bills,US,91.8,1718.0,76.9,WWWWL
+Badminton,BWF Men's Singles,1,0,Shi Yu Qi,CN,102115.0,2060.0,84.6,WWWLW
+Badminton,BWF Men's Singles,4,2,Lakshya Sen,IN,81450.0,1978.0,73.9,WWWLW
+Baseball,MLB Power Rankings,1,0,Los Angeles Dodgers,US,96.2,1645.0,60.5,WWWLW
+Baseball,MLB Power Rankings,2,0,New York Yankees,US,92.4,1622.0,58.0,WLWWL
+Basketball,NBA Power Rankings,1,0,Boston Celtics,US,94.8,1834.0,78.6,WWWLW
+Basketball,NBA Power Rankings,2,0,Oklahoma City Thunder,US,93.6,1821.0,77.8,WWWWL
+Cricket,ICC Test Teams,1,0,Australia,AU,124.0,1918.0,68.9,WWDWW
+Cricket,ICC Test Teams,2,0,India,IN,121.0,1912.0,67.7,WLWWW
+Cricket,ICC Test Teams,3,1,South Africa,ZA,112.0,1852.0,62.5,WWWLW
+Cricket,ICC Test Teams,4,-1,England,GB,109.0,1844.0,58.3,WLWWL
+Esports,Global Esports Power Index,1,1,Gen.G Esports,KR,964.0,1915.0,81.2,WWWWL
+Esports,Global Esports Power Index,4,0,Fnatic,EU,918.0,1896.0,73.9,WWLWL
+Field Hockey,FIH Men's World Rankings,1,0,Netherlands,NL,3167.0,1942.0,79.4,WWDWW
+Field Hockey,FIH Men's World Rankings,3,1,India,IN,2894.0,1898.0,72.2,WWWDW
+Football,FIFA Men's World,1,0,Argentina,AR,1872.0,2138.0,81.0,WWDWW
+Football,FIFA Men's World,2,1,Spain,ES,1859.0,2124.0,78.9,WWWWW
+Football,UEFA Club Coefficient,1,0,Manchester City,GB,141.5,2012.0,76.8,WWDWW
+Football,UEFA Club Coefficient,2,0,Real Madrid,ES,139.0,2005.0,75.9,WWWLW
+Football,UEFA Club Coefficient,3,2,Arsenal,GB,124.5,1985.0,73.1,WWDWW
+Formula 1,F1 Drivers' Championship,1,0,Max Verstappen,NL,437.0,2140.0,37.5,WWLWW
+Formula 1,F1 Drivers' Championship,2,0,Lando Norris,GB,374.0,2095.0,16.7,WLWWW
+Golf,OWGR World Golf Rankings,1,0,Scottie Scheffler,US,16.42,2155.0,38.1,WWWLW
+Golf,OWGR World Golf Rankings,3,0,Rory McIlroy,GB,8.94,2088.0,15.2,WWLWL
+Ice Hockey,NHL Power Rankings,1,0,Florida Panthers,US,93.8,1689.0,70.0,WWLWW
+Ice Hockey,NHL Power Rankings,2,1,Edmonton Oilers,CA,92.1,1678.0,66.7,WWWLW
+MMA & Boxing,UFC Men's Pound-for-Pound,1,0,Islam Makhachev,RU,98.5,2130.0,96.3,WWWWW
+MMA & Boxing,UFC Men's Pound-for-Pound,2,2,Ilia Topuria,ES,95.8,2092.0,100.0,WWWWW
+Rugby Union,World Rugby Men's Rankings,1,0,South Africa,ZA,92.78,1954.0,86.4,WWWLW
+Rugby Union,World Rugby Men's Rankings,2,0,Ireland,IE,90.78,1930.0,81.0,WWLWW
+Table Tennis,ITTF Men's Singles,1,0,Wang Chuqin,CN,7925.0,2110.0,89.7,WWWLW
+Table Tennis,ITTF Men's Singles,3,-1,Félix Lebrun,FR,4820.0,2032.0,80.4,WWLWW
+Tennis,ATP Men's Singles,1,0,Jannik Sinner,IT,11830.0,2185.0,92.4,WWWWW
+Tennis,ATP Men's Singles,2,1,Carlos Alcaraz,ES,8420.0,2172.0,83.8,WWLWW
+Volleyball,FIVB Men's World Rankings,1,0,Poland,PL,401.3,1968.0,83.3,WWWLW
+Volleyball,FIVB Men's World Rankings,2,0,France,FR,378.1,1945.0,80.0,WWWWL
