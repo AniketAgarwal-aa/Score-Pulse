@@ -1,5 +1,12 @@
 import { NextResponse } from "next/server";
 import { INITIAL_MATCHES } from "@/data/matchesData";
+import { LruCache } from "@/lib/dsa/lruCache";
+import {
+  canAttemptProvider,
+  getProviderDiagnostics,
+  recordProviderFailure,
+  recordProviderSuccess,
+} from "@/lib/providers/registry";
 import type { MatchRecord, MatchStatus, SportSlug } from "@/types/sports";
 
 export const runtime = "nodejs";
@@ -45,6 +52,9 @@ const ESPN_PUBLIC_FEEDS: EspnFeedConfig[] = [
   },
 ];
 
+// O(1) LRU Cache for polite 30-second server-side caching
+const responseCache = new LruCache<string, MatchRecord[]>(16);
+
 function mapEspnState(state?: string): MatchStatus {
   if (state === "in") return "LIVE";
   if (state === "post") return "FINISHED";
@@ -52,29 +62,40 @@ function mapEspnState(state?: string): MatchStatus {
 }
 
 async function fetchEspnFeed(cfg: EspnFeedConfig): Promise<MatchRecord[]> {
+  const cached = responseCache.get(cfg.url);
+  if (cached) return cached;
+
+  if (!canAttemptProvider("espn-public")) return [];
+
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 3200);
   try {
     const res = await fetch(cfg.url, {
       signal: controller.signal,
       headers: { Accept: "application/json" },
-      next: { revalidate: 30 },
+      cache: "no-store",
     });
-    if (!res.ok) return [];
+    if (!res.ok) {
+      recordProviderFailure("espn-public", `HTTP ${res.status}`);
+      return [];
+    }
     const data = await res.json();
     const events = Array.isArray(data?.events) ? data.events.slice(0, 4) : [];
 
     const normalized: MatchRecord[] = [];
+    const fetchedAtUtc = new Date().toISOString();
+
     for (const ev of events) {
       const comp = ev?.competitions?.[0];
       const competitors = comp?.competitors;
       if (!Array.isArray(competitors) || competitors.length < 2) continue;
 
-      const homeRaw = competitors.find((c: { homeAway?: string }) => c.homeAway === "home") ?? competitors[0];
-      const awayRaw = competitors.find((c: { homeAway?: string }) => c.homeAway === "away") ?? competitors[1];
+      const homeRaw =
+        competitors.find((c: { homeAway?: string }) => c.homeAway === "home") ?? competitors[0];
+      const awayRaw =
+        competitors.find((c: { homeAway?: string }) => c.homeAway === "away") ?? competitors[1];
 
-      const statusState = ev?.status?.type?.state;
-      const status = mapEspnState(statusState);
+      const status = mapEspnState(ev?.status?.type?.state);
       const clockDisplay =
         ev?.status?.type?.shortDetail ||
         ev?.status?.type?.detail ||
@@ -89,7 +110,7 @@ async function fetchEspnFeed(cfg: EspnFeedConfig): Promise<MatchRecord[]> {
         city: comp?.venue?.address?.city || "Global",
         status,
         clockDisplay,
-        startTimeUtc: ev?.date || new Date().toISOString(),
+        startTimeUtc: ev?.date || fetchedAtUtc,
         home: {
           id: `espn-team-${homeRaw?.team?.id ?? "h"}`,
           name: homeRaw?.team?.displayName || "Home",
@@ -112,7 +133,7 @@ async function fetchEspnFeed(cfg: EspnFeedConfig): Promise<MatchRecord[]> {
         },
         stats: [
           {
-            label: "Live Feed Source",
+            label: "Verified Data Source",
             homeValue: "ESPN Public API",
             awayValue: cfg.leagueShort,
             homePct: 50,
@@ -120,11 +141,17 @@ async function fetchEspnFeed(cfg: EspnFeedConfig): Promise<MatchRecord[]> {
         ],
         events: [],
         dataSource: "LIVE_API",
-        summaryNote: ev?.status?.type?.description || `${cfg.leagueName} live feed`,
+        providerName: "ESPN Public Scoreboard API",
+        fetchedAtUtc,
+        summaryNote: ev?.status?.type?.description || `${cfg.leagueName} verified live feed`,
       });
     }
+
+    recordProviderSuccess("espn-public");
+    responseCache.put(cfg.url, normalized, 30_000);
     return normalized;
-  } catch {
+  } catch (err) {
+    recordProviderFailure("espn-public", err instanceof Error ? err.message : "Network timeout");
     return [];
   } finally {
     clearTimeout(timeout);
@@ -133,25 +160,39 @@ async function fetchEspnFeed(cfg: EspnFeedConfig): Promise<MatchRecord[]> {
 
 export async function GET() {
   const settled = await Promise.allSettled(ESPN_PUBLIC_FEEDS.map((cfg) => fetchEspnFeed(cfg)));
-  const liveApiMatches: MatchRecord[] = [];
+  const verifiedLiveMatches: MatchRecord[] = [];
   let liveFeedsOnline = 0;
 
   for (const res of settled) {
     if (res.status === "fulfilled" && res.value.length > 0) {
       liveFeedsOnline++;
-      liveApiMatches.push(...res.value);
+      verifiedLiveMatches.push(...res.value);
     }
   }
 
-  // Merge live API matches first, followed by our curated 16-sport pulse coverage
-  const merged = [...liveApiMatches, ...INITIAL_MATCHES];
+  // Explicitly separate verified live provider matches from curated simulation sandbox fixtures
+  const sandboxMatches = INITIAL_MATCHES.map((m) => ({
+    ...m,
+    dataSource: "CURATED_SIM" as const,
+    providerName: "ScorePulse Simulation Sandbox",
+  }));
 
   return NextResponse.json({
     syncedAt: new Date().toISOString(),
     liveFeedsOnline,
     totalFeedsChecked: ESPN_PUBLIC_FEEDS.length,
-    liveApiMatchCount: liveApiMatches.length,
-    totalMatches: merged.length,
-    matches: merged,
+    liveApiMatchCount: verifiedLiveMatches.length,
+    sandboxMatchCount: sandboxMatches.length,
+    cacheTelemetry: {
+      hits: responseCache.hits,
+      misses: responseCache.misses,
+      evictions: responseCache.evictions,
+      size: responseCache.size,
+    },
+    providers: getProviderDiagnostics(),
+    verifiedLiveMatches,
+    sandboxMatches,
+    // Backward-compatible combined array (each item strictly carries dataSource provenance)
+    matches: [...verifiedLiveMatches, ...sandboxMatches],
   });
 }

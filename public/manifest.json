@@ -1,0 +1,10 @@
+{
+  "name": "ScorePulse — Global Sports Intelligence & Interactive Sports Universe",
+  "short_name": "ScorePulse",
+  "description": "Every Sport. Every Moment. Every Insight. 32-sport taxonomy, live API scoreboard, rankings, 2D world atlas, 2D arena games, and DBMS/DSA lab.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#05070b",
+  "theme_color": "#10b981",
+  "orientation": "any"
+}

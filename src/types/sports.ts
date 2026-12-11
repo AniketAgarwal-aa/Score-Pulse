@@ -14,18 +14,63 @@ export type SportSlug =
   | "volleyball"
   | "tabletennis"
   | "fieldhockey"
-  | "esports";
+  | "esports"
+  | "kabaddi"
+  | "khokho"
+  | "chess"
+  | "athletics"
+  | "swimming"
+  | "cycling"
+  | "motogp"
+  | "formulae"
+  | "squash"
+  | "padel"
+  | "pickleball"
+  | "wrestling"
+  | "boxing"
+  | "snooker"
+  | "alpine_skiing"
+  | "archery";
 
 export type SportCategory =
   | "TEAM"
-  | "INDIVIDUAL"
+  | "RACKET"
   | "MOTORSPORT"
+  | "INDIVIDUAL"
   | "COMBAT"
+  | "PRECISION"
+  | "WINTER"
+  | "MIND"
+  | "TRADITIONAL"
   | "ESPORTS";
 
-export type MatchStatus = "LIVE" | "UPCOMING" | "FINISHED";
+export type MatchStatus =
+  | "LIVE"
+  | "UPCOMING"
+  | "FINISHED"
+  | "POSTPONED"
+  | "SUSPENDED"
+  | "ABANDONED";
 
-export type DataSource = "LIVE_API" | "CURATED_SIM";
+/**
+ * Strict data provenance classification:
+ * Never conflate synthetic/demo fixtures with verified live provider feeds.
+ */
+export type DataSource =
+  | "LIVE_API"
+  | "DELAYED_API"
+  | "HISTORICAL_ARCHIVE"
+  | "CURATED_SIM";
+
+export interface SportCapabilities {
+  liveApi: boolean;
+  delayedApi: boolean;
+  scoringEngine: boolean;
+  historicalArchive: boolean;
+  officialRankings: boolean;
+  analyticalElo: boolean;
+  providerNames: string[];
+}
 
 export interface SportDefinition {
   id: number;
@@ -39,6 +84,9 @@ export interface SportDefinition {
   emoji: string;
   leagues: string[];
   rankingBoards: string[];
+  indiaSpotlight?: boolean;
+  olympicDiscipline?: boolean;
+  capabilities: SportCapabilities;
 }
 
 export interface CompetitorSide {
@@ -57,7 +105,7 @@ export interface MatchStatRow {
   label: string;
   homeValue: string;
   awayValue: string;
-  homePct: number; // 0-100 for bar visualization
+  homePct: number;
 }
 
 export interface MatchEventItem {
@@ -76,6 +124,7 @@ export interface MatchRecord {
   leagueShort: string;
   venue: string;
   city: string;
+  country?: string;
   status: MatchStatus;
   clockDisplay: string;
   startTimeUtc: string;
@@ -86,7 +135,10 @@ export interface MatchRecord {
   stats: MatchStatRow[];
   events: MatchEventItem[];
   dataSource: DataSource;
+  providerName?: string;
+  fetchedAtUtc?: string;
   summaryNote?: string;
+  indiaFeatured?: boolean;
 }
 
 export interface RankingEntry {
@@ -102,12 +154,16 @@ export interface RankingEntry {
   points: number;
   elo: number;
   glickoRd: number;
+  glickoVol?: number;
   matchesPlayed: number;
   winRatePct: number;
   form: ("W" | "L" | "D")[];
-  trend: number[]; // last 6 ranking snapshots (points or Elo)
+  trend: number[];
   entityType: "TEAM" | "ATHLETE";
+  rankingClass?: "OFFICIAL" | "ANALYTICAL";
   subtitle?: string;
+  /** Optional 5-axis Sports DNA (0-100): Attack, Defense, Consistency, Clutch, Tempo */
+  dna?: [number, number, number, number, number];
 }
 
 export interface H2HRecord {
@@ -133,4 +189,41 @@ export interface EloPrediction {
   simulatedHomeWins: number;
   simulatedAwayWins: number;
   simulatedDraws: number;
+}
+
+export interface ProviderMetadata {
+  id: string;
+  name: string;
+  sports: SportSlug[];
+  dataTypes: ("LIVE_SCORES" | "STANDINGS" | "HISTORICAL" | "TELEMETRY" | "GAMES")[];
+  authRequired: boolean;
+  licenseNote: string;
+  rateLimitNote: string;
+  expectedLatency: string;
+  attributionRequired: boolean;
+  baseUrl: string;
+}
+
+export interface WorldVenuePin {
+  id: string;
+  name: string;
+  city: string;
+  country: string;
+  flag: string;
+  sport: SportSlug;
+  /** Normalized flat 2D equirectangular coordinates (x: 0..1000, y: 0..500) */
+  x: number;
+  y: number;
+  capacity: number;
+  notableEvent: string;
+  indiaHub?: boolean;
+}
+
+export interface JournalEntry {
+  id: string;
+  matchTitle: string;
+  sport: SportSlug;
+  date: string;
+  rating: number;
+  note: string;
 }
